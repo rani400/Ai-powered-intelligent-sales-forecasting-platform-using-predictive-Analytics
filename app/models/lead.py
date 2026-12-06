@@ -31,3 +31,5 @@ class Lead(Base):
     insights = relationship('CompanyInsight', back_populates='lead', cascade='all, delete-orphan', passive_deletes=True)
     scores = relationship('LeadScore', back_populates='lead', cascade='all, delete-orphan', passive_deletes=True)
     campaigns = relationship('OutreachCampaign', back_populates='lead', cascade='all, delete-orphan', passive_deletes=True)
+    sync_logs = relationship('CRMSyncLog', cascade='all, delete-orphan', passive_deletes=True)
+    interactions = relationship('SalesInteraction', back_populates='lead', cascade='all, delete-orphan', passive_deletes=True)

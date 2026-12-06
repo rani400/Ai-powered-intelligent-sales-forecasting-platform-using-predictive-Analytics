@@ -23,5 +23,15 @@ def test_sqlite_waits_for_short_locks(tmp_path):
         engine.dispose()
 
 
-def test_model_registry_has_all_four_tables():
-    assert {'leads', 'company_insights', 'lead_scores', 'outreach_campaigns'} <= set(Base.metadata.tables)
+def test_model_registry_has_all_tables():
+    expected = {
+        'leads',
+        'company_insights',
+        'lead_scores',
+        'outreach_campaigns',
+        'crm_sync_logs',
+        'sales_interactions',
+        'sales_analytics',
+    }
+    assert expected <= set(Base.metadata.tables)
+

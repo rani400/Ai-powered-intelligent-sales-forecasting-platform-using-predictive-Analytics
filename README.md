@@ -1,11 +1,11 @@
 # SalesGenie AI
 
 **AI-Powered Intelligent Sales Forecasting Platform Using Predictive Analytics**  
-**Current scope:** Four-module application | **Frontend:** Streamlit | **Backend:** FastAPI
+**Current scope:** Complete Six-Module Platform (Milestones 1–4) | **Frontend:** Streamlit + Altair | **Backend:** FastAPI
 
-SalesGenie AI is a sales-lead management and decision-support prototype. It helps users manage prospects, review structured lead intelligence, draft outreach emails, and prioritize follow-ups using transparent scoring and an optional demonstration predictive model.
+SalesGenie AI is an end-to-end predictive sales analytics and lead intelligence platform. It helps sales teams manage prospects, analyze company intelligence, generate personalized AI outreach drafts, score conversion probability using scikit-learn, summarize conversations & sync with Salesforce/HubSpot CRM, and forecast pipeline revenue on an interactive executive dashboard with Kanban stage management and RBAC.
 
-> **Project scope and accuracy:** The current application implements the four modules documented below. Its lead-intelligence rules use the information entered by users; they do not perform independent company research. The predictive model, when trained, uses **synthetic demonstration data** and is **not a validated real-world sales forecast**.
+> **Project scope and accuracy:** All six modules across Milestones 1–4 are implemented. Its lead-intelligence rules use the information entered by users; they do not perform independent company research. The predictive model uses **synthetic demonstration data** (`data/sample_training_data.csv`) and is **not a validated real-world sales forecast**.
 
 ## Features
 
@@ -15,13 +15,15 @@ SalesGenie AI is a sales-lead management and decision-support prototype. It help
 | **2** | **Lead Intelligence** | Summarize submitted lead information; identify possible needs, opportunities, and information gaps; calculate an explainable qualification score. |
 | **3** | **AI Outreach** | Generate and save reviewable email **drafts** with selectable tone, goal, and length. Uses an optional configured LLM provider or a local template fallback. **Does not send emails.** |
 | **4** | **Lead Scoring & Recommendations** | Calculate a rules-based 0–100 priority score, display its contributing factors, estimate a demonstration conversion probability, and recommend a next action. |
+| **5** | **Conversation Intelligence & CRM** | Extract executive summaries, discussion points, action items, and sentiment from sales transcripts; preview and sync with Salesforce/HubSpot; track cross-pipeline activity feeds. |
+| **6** | **Predictive Sales Dashboard & RBAC** | Interactive executive KPI cards, 6-month revenue forecast charts, stage conversion funnel, industry matrix, interactive Kanban pipeline board, automated follow-up queue, `sales_analytics` snapshots, and RBAC role switching. |
 
 ## Technology stack
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | Python, Streamlit, Pandas, custom CSS |
-| REST API | Python, **FastAPI**, Uvicorn, Pydantic |
+| Frontend | Python, Streamlit, Altair, Pandas, custom SaaS CSS |
+| REST API | Python, **FastAPI**, Uvicorn, Pydantic, RBAC Middleware |
 | Database | SQLite by default; PostgreSQL supported via SQLAlchemy and Psycopg |
 | Data access / migrations | SQLAlchemy 2, Alembic |
 | Predictive demonstration | scikit-learn, Pandas, NumPy, Joblib |
@@ -61,7 +63,7 @@ FastAPI application (app/main.py)
 │   ├── main.py                  # FastAPI entry point and router registration
 │   ├── config.py                # Environment settings
 │   ├── database.py              # SQLAlchemy engine and DB dependency
-│   ├── routers/                 # HTTP routes for Modules 1–4
+│   ├── routers/                 # HTTP routes for Modules 1–6 + RBAC
 │   ├── schemas/                 # Pydantic API models
 │   ├── services/                # Business logic
 │   ├── models/                  # SQLAlchemy entities
@@ -69,7 +71,7 @@ FastAPI application (app/main.py)
 │   └── utils/
 ├── frontend/
 │   ├── Home.py                  # Current Streamlit entry point
-│   ├── pages/                   # Four module pages
+│   ├── pages/                   # Six module pages (Dashboard + Modules 1–5)
 │   └── components/              # Shared API client and UI styles
 ├── migrations/                  # Alembic revisions and configuration
 ├── data/                        # CSV examples and synthetic training data

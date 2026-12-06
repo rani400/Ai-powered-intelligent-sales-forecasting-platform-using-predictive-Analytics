@@ -40,6 +40,15 @@ Composite index on `(company_name, contact_name)` accelerates duplicate detectio
 ## 4. `outreach_campaigns`
 `campaign_id` PK; `lead_id` FK; `email_subject` varchar(300), `email_content` text; `tone`, `communication_goal`, `email_length`, `provider`, `is_mock`, `campaign_status` (always `DRAFT` in current service), `created_at`. History indexed by `(lead_id, created_at)`.
 
+## 5. `crm_sync_logs` (Revision `0002`)
+`log_id` PK; `lead_id` FK (`ON DELETE CASCADE`); `provider` (`salesforce`/`hubspot`), `operation`, `status` (`dry_run`/`synced`/`failed`), `remote_id`, `message`, `created_at`.
+
+## 6. `sales_interactions` (Revision `0003`)
+`interaction_id` PK; `lead_id` FK (`ON DELETE CASCADE`); `interaction_type`, `title`, `raw_transcript`, `executive_summary`, `key_discussion_points` JSON, `action_items` JSON, `sentiment`, `created_at`.
+
+## 7. `sales_analytics` (Revision `0003`)
+`analytics_id` PK; `snapshot_label`, `total_leads`, `active_leads`, `qualified_leads`, `converted_leads`, `conversion_rate`, `pipeline_value`, `weighted_pipeline_value`, `avg_response_time_hours`, `avg_sales_cycle_days`, `avg_lead_score`, `avg_conversion_probability`, `stage_breakdown` JSON, `industry_breakdown` JSON, `created_at`.
+
 ## Migration / local setup
 
 ```bat
@@ -47,6 +56,4 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-The initial revision is `0001_initial_four_modules.py`. Versioning is managed through `alembic_version`. SQLAlchemy supports both SQLite (local default) and PostgreSQL via `DATABASE_URL`. The local driver initializes `PRAGMA foreign_keys=ON` per connection. Database tables are created through migrations; do not silently call `create_all()` in the production app startup. Tests may use `create_all()` on isolated databases for speed and separately verify migration execution.
-
-The larger future eight-table design is not authoritative in this milestone: the supplied requirements specified four concrete active tables and did not name the other four. Future team-approved entities should use new migrations, not invented empty tables now.
+Revisions: `0001_initial_four_modules.py`, `0002_crm_sync_logs.py`, and `0003_milestone4_conversations_and_analytics.py`. Versioning is managed through `alembic_version`. SQLAlchemy supports both SQLite (local default) and PostgreSQL via `DATABASE_URL`. The local driver initializes `PRAGMA foreign_keys=ON` per connection. Database tables are created through migrations; do not silently call `create_all()` in the production app startup. Tests may use `create_all()` on isolated databases for speed and separately verify migration execution.
