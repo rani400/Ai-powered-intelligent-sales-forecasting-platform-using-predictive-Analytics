@@ -104,23 +104,20 @@ with overview_tab:
         active = analytics_summary['active_leads']
         qualified = analytics_summary['qualified_leads']
         converted = analytics_summary['converted_leads']
-        rate = analytics_summary['conversion_rate']
         engagement = analytics_summary['average_engagement']
         source = 'Live Analytics API'
     else:
         active = int(view['Active'].sum())
-        rate = 100 * converted / count if count else None
         engagement = view['Engagement'].mean() if count else None
         source = 'Filtered dashboard records'
 
-    cols = [*st.columns(3), *st.columns(3)]
+    cols = [*st.columns(3), *st.columns(2)]
     cols[0].metric('Total leads', count)
     cols[1].metric('Active leads', active)
     cols[2].metric('Qualified leads', qualified)
     cols[3].metric('Converted leads', converted)
-    cols[4].metric('Recorded conversion rate', f'{rate:.1f}%' if rate is not None else 'N/A')
-    cols[5].metric('Average engagement', f'{engagement:.1f}/100' if engagement is not None else 'N/A')
-    st.caption(f'{source} | Recorded conversion rate, not a forecast.')
+    cols[4].metric('Average engagement', f'{engagement:.0f}/100' if engagement is not None else 'N/A')
+    st.caption(source)
 
     st.subheader('Estimated open pipeline value')
     value_by_id = {lead['lead_id']: lead.get('estimated_deal_value_inr') for lead in leads}
@@ -155,21 +152,51 @@ with overview_tab:
             "Status"
         ).reset_index(name="Leads")
 
-        donut = alt.Chart(status_data).mark_arc(
-            innerRadius=50, outerRadius=80
+        status_data["Percentage"] = (
+            status_data["Leads"] / status_data["Leads"].sum()
+        )
+
+        status_order = ["New", "Contacted", "Qualified", "Converted"]
+
+        status_data["Order"] = status_data["Status"].map(
+            {status: i for i, status in enumerate(status_order)}
+        )
+
+        base = alt.Chart(status_data).encode(
+            theta=alt.Theta("Leads:Q", stack=True),
+            order=alt.Order("Order:Q", sort="ascending")
+        )
+
+        donut = base.mark_arc(
+            innerRadius=50, outerRadius=95
         ).encode(
-            theta="Leads:Q",
             color=alt.Color(
                 "Status:N",
                 scale=alt.Scale(
-                    domain=["New", "Contacted", "Qualified", "Converted"],
+                    domain=status_order,
                     range=["#60A5FA", "#F59E0B", "#0D9488", "#15803D"]
                 )
             ),
-            tooltip=["Status:N", "Leads:Q"]
-        ).properties(height=220)
+            tooltip=[
+                "Status:N",
+                "Leads:Q",
+                alt.Tooltip("Percentage:Q", format=".1%")
+            ]
+        )
 
-        st.altair_chart(donut, width='stretch')
+        labels = base.mark_text(
+            radius=72,
+            fontSize=13,
+            fontWeight="bold",
+            color="white"
+        ).encode(
+            text=alt.Text("Percentage:Q", format=".1%")
+        )
+
+        st.altair_chart(
+            (donut + labels).properties(height=240),
+            width="stretch"
+        )
 
     with chart2:
         st.subheader("Leads by industry")
