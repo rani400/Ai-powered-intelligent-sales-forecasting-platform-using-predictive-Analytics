@@ -41,15 +41,45 @@ def require_login():
     st.stop()
 
 def account_sidebar(user):
+    username = user["username"]
+    role = user["role"]
+    role_label = {
+        "admin": "Administrator",
+        "sales": "Sales User"
+    }.get(role, role.title())
+
     with st.sidebar:
         st.divider()
-        st.caption(f"Signed in as {user['username']} · {user['role']}")
-        if st.button('Log out', key='salesgenie_logout', use_container_width=True):
+
+        st.markdown("### Account")
+        st.markdown(f"**{username}**")
+        st.caption(role_label)
+
+        with st.expander("My Profile", icon=":material/person:"):
+            st.caption("Username")
+            st.text(username)
+
+            st.caption("Role")
+            st.text(role_label)
+
+            st.caption("Account status")
+            st.success("Active")
+
+        if st.button(
+            "Sign Out",
+            key="salesgenie_logout",
+            icon=":material/logout:",
+            use_container_width=True
+        ):
             try:
-                call('POST', '/api/auth/logout')
+                call("POST", "/api/auth/logout")
             except ApiError as exc:
-                if not str(exc).startswith('HTTP 401'):
-                    st.error('Logout could not be confirmed. Retry when the backend is running.')
+                if not str(exc).startswith("HTTP 401"):
+                    st.error(
+                        "Sign out could not be confirmed. "
+                        "Retry when the backend is running."
+                    )
                     st.stop()
+
             st.session_state.clear()
             st.rerun()
